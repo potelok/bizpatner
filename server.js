@@ -9,10 +9,13 @@ const { notify, deliver, TYPE, STATUS } = require('./lib/notify');
 const ADMIN_ID = process.env.ADMIN_ID || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SESSION_SECRET = process.env.SESSION_SECRET;
-if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8 || !SESSION_SECRET || SESSION_SECRET.length < 32) {
-  console.error('ADMIN_PASSWORD(8자 이상)와 SESSION_SECRET(32자 이상)을 설정해 주세요.');
-  process.exit(1);
-}
+// 설정이 빠지면 멈추지 않고 API가 빠진 이름을 알려준다 (서버리스에서는 멈추면 원인이 안 보임)
+const missing = [
+  !process.env.DATABASE_URL && 'DATABASE_URL',
+  !(ADMIN_PASSWORD?.length >= 8) && 'ADMIN_PASSWORD(8자 이상)',
+  !(SESSION_SECRET?.length >= 32) && 'SESSION_SECRET(32자 이상)',
+].filter(Boolean);
+if (missing.length) console.error('설정 누락:', missing.join(', '));
 const CONSENT_VERSION = '2026-12-v1';
 const PAY = { none: '해당없음', waiting: '입금대기', confirmed: '입금확인' };
 const SETTING_KEYS = ['admin_phone', 'admin_email', 'fee', 'bank', 'notify_admin_sms', 'notify_admin_email', 'notify_applicant_sms',
@@ -26,7 +29,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const digits = v => str(v, 30).replace(/\D/g, '');
 const idOf = req => (/^\d{1,15}$/.test(req.params.id) ? req.params.id : '0');
-app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); }); // 회원 정보가 캐시에 남지 않게
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store'); // 회원 정보가 캐시에 남지 않게
+  if (missing.length) return res.status(500).json({ error: `서버 설정 누락: ${missing.join(', ')}` });
+  next();
+});
 
 /* ───────── 신청서 접수 ───────── */
 app.post('/api/apply', async (req, res) => {
