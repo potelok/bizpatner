@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소상공 상생 프로젝트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  warm, neighbourly, confident: shop owners talking to shop owners
+   IDEA   a shopping street: each member is a storefront, one string of lights ties them together
+   PICTURE a row of five illustrated shops with striped awnings, linked by glowing bulbs
+   COLOUR white street, ink, four awning colours (red, yellow, blue, green); red leads
+   TYPE   Black Han Sans (signboard lettering) for titles, Noto Sans KR for text
+   LAYOUT title over the street on a laptop; phone: title, street, button */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181b,#efeee9);--mute:light-dark(#5f6066,#a9a9af);--line:light-dark(#e6e5e1,#2a2b30);--soft:light-dark(#f6f4ef,#1a1b1f);--red:#e5483b;--yel:#f2b630;--blu:#2f6fdc;--grn:#2e9b6a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.sign{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{font-size:30px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.logo i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:20px 0 0 var(--yel),40px 0 0 var(--blu);margin-right:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:18px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#cc3a2e;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.sm{min-height:46px;padding:0 20px;font-size:16px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+/* hero */
+.hero{text-align:center;padding-top:clamp(24px,4vw,48px)}
+.hero h1{font-size:clamp(44px,7vw,92px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
+.hero h1 b{font-weight:400;color:var(--red)}
+.hero p.lead{margin:0 auto 28px;max-width:34em;font-size:clamp(18px,1.8vw,21px);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.street{position:relative;margin-top:clamp(28px,4vw,48px);height:clamp(230px,30vw,380px)}
+.street svg{position:absolute;inset:0;width:100%;height:100%}
+.ground{height:18px;background:var(--ink);opacity:.9}
+/* sections */
+h2.t{font-size:clamp(34px,4.6vw,56px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 clamp(28px,4vw,48px);max-width:40em}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pill{border-radius:24px;padding:32px 28px;color:#fff;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.pill .n{font-size:64px;line-height:1}
+.pill h3{font-size:34px;margin:0;line-height:1.1}
+.pill p{margin:0;font-size:17px;opacity:.95}
+.pill ul{margin:6px 0 0;padding-left:1.1em;font-size:16px}
+.pill.r{background:var(--red)}
+.pill.y{background:var(--yel);color:#2a1f00}
+.pill.g{background:var(--grn)}
+.who{background:var(--soft)}
+.who .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border-radius:20px;padding:26px 22px;border:1px solid var(--line)}
+.card svg{width:56px;height:56px;display:block;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:20px}
+.card p{margin:0;font-size:16px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps li{position:relative;padding:28px 24px 26px;border:2px solid var(--ink);border-radius:20px}
+.steps li::before{counter-increment:s;content:counter(s);font-family:"Black Han Sans",sans-serif;font-size:22px;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);margin-bottom:14px}
+.steps h3{margin:0 0 6px;font-size:22px}
+.steps p{margin:0;color:var(--mute);font-size:16px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px}
+.plan{border:2px solid var(--line);border-radius:24px;padding:30px 28px}
+.plan.pro{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.plan .tag{display:inline-block;font-weight:700;font-size:15px;padding:4px 14px;border-radius:999px;background:var(--soft)}
+.plan.pro .tag{background:var(--red);color:#fff}
+.plan .price{font-size:clamp(30px,3.4vw,40px);margin:14px 0 0;line-height:1.2}
+.plan .price2{margin:4px 0 0;font-weight:700;color:var(--red)}
+.plan ul{margin:18px 0 0;padding-left:1.1em}
+.plan li{margin-bottom:4px}
+.bank{margin-top:22px;padding:18px 20px;border-radius:16px;background:var(--bg);border:1px dashed var(--red);display:flex;flex-direction:column;gap:4px}
+.bank .bl{font-size:14px;color:var(--mute)}
+.bank b{font-size:20px}
+.bank .btn{align-self:flex-start;margin-top:8px}
+.bank .copied{margin-top:4px;opacity:1;color:var(--mute)}
+.plan .note{margin:6px 0 0;font-size:16px;color:var(--mute)}
+.plan .svc{columns:1}
+.small{font-size:14px;color:var(--mute);margin:10px 0 0}
+.apply{background:var(--soft)}
+#form{max-width:900px;background:var(--bg);border-radius:24px;padding:clamp(22px,4vw,44px);border:1px solid var(--line)}
+fieldset{border:0;margin:0 0 30px;padding:0}
+legend{font-weight:700;font-size:20px;margin-bottom:14px;padding:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500}
+.fields .wide{grid-column:1/-1}
+input:not([type=radio]):not([type=checkbox]){font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus{outline:3px solid var(--blu);outline-offset:1px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer;font-size:16px}
+.chk input,.opt input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--red)}
+.privacy{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px;margin-bottom:6px}
+.privacy p{margin:0 0 4px}
+.decl{font-weight:700}
+.err{color:var(--red);font-weight:700;min-height:1.5em;margin:0 0 8px}
+.acts.left{justify-content:flex-start}
+#formMsg{opacity:1;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.poster{display:block;width:100%;max-width:1000px;height:auto;margin:0 auto 28px;border-radius:24px;box-shadow:0 20px 50px -24px rgba(0,0,0,.35)}
+.pill .kw{font-weight:700;font-size:15px;opacity:1;letter-spacing:.02em}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pgrid img{width:100%;height:clamp(180px,20vw,260px);object-fit:cover;border-radius:18px;display:block}
+.sns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin:0 0 22px}
+.sns .ico{display:flex;flex-direction:column;align-items:center;gap:6px;color:inherit;text-decoration:none;font-size:13px;opacity:.9}
+.sns svg{width:48px;height:48px;display:block}
+.sns a.ico:hover{opacity:1;transform:translateY(-2px)}
+.cta{background:var(--ink);color:var(--bg);border-radius:32px;padding:clamp(36px,6vw,72px) clamp(24px,5vw,64px);text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(32px,4.4vw,54px);line-height:1.15;margin:0 0 12px}
+.cta p{margin:0 0 26px;opacity:.8}
+.cta .tel{display:block;font-family:"Black Han Sans",sans-serif;font-size:clamp(30px,4vw,44px);margin:0 0 22px;color:var(--yel);letter-spacing:.02em}
+.cta .btn.ghost{color:var(--bg);border-color:var(--bg)}
+.cta .btn.ghost:hover{background:rgba(127,127,127,.2)}
+.bulbs{position:absolute;left:0;right:0;top:0;height:40px}
+.copied{display:block;margin-top:12px;font-size:15px;min-height:1.5em;opacity:.8}
+footer{padding:36px 0 48px;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@keyframes glow{50%{opacity:.35}}
+.glow{animation:glow 2.6s ease-in-out infinite}
+@media(max-width:900px){.who .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.pgrid,.fields,.opts,.plans,.three,.steps{grid-template-columns:minmax(0,1fr)}.pill{min-height:0}}
+@media(max-width:600px){.sns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:280px;margin-inline:auto}header .btn{display:none}.street{height:200px}.who .grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo sign" href="#top"><i aria-hidden="true"></i>소상공</a>
+    <a class="btn sm" href="#apply">가입 신청</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <h1 class="vh">소상공 · 혼자보다 함께, 경쟁보다 상생!</h1>
+    <img class="poster" src="media/poster.jpg" width="860" height="622" alt="혼자보다 함께, 경쟁보다 상생! 소상공 — 소상공인 상생성장 공동체. 같이 홍보하고, 같이 배우고, 함께 성장하는 행복한 공동체. 소상공과 함께하는 더 나은 내일, 소상공이 만들어갑니다!">
+    <p class="lead">소상공은 동네 가게, 공방, 작은 쇼핑몰 사장님들이 카톡방에 모여 같이 홍보하고, 같이 배우고, 함께 성장하는 소상공인 상생성장 공동체입니다.</p>
+    <div class="acts">
+      <a class="btn" href="#apply">가입 신청하기</a>
+      <a class="btn ghost" href="#about">소상공이 뭐예요?</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap">
+    <h2 class="t sign">혼자보다 함께, 경쟁보다 상생</h2>
+    <p class="sub">가게 하나는 작아도, 모이면 골목이 됩니다. 소상공은 세 가지를 함께합니다.</p>
+    <div class="three">
+      <div class="pill r"><span class="n sign">01</span><h3 class="sign">같이 홍보하고</h3><p class="kw">공동마케팅 · 매출성장</p><p>회원 가게를 서로 알리고 함께 홍보합니다.</p><ul><li>회원 사업체 공동 홍보</li><li>홍보 썸네일·홍보물 디자인 지원</li></ul></div>
+      <div class="pill y"><span class="n sign">02</span><h3 class="sign">같이 배우고</h3><p class="kw">실전교육 · 역량강화</p><p>바로 써먹는 SNS 홍보를 같이 배웁니다.</p><ul><li>블로그·플레이스·유튜브 교육</li><li>인스타·당근·SNS 실무 교육</li></ul></div>
+      <div class="pill g"><span class="n sign">03</span><h3 class="sign">함께 성장하고</h3><p class="kw">네트워크 · 상생협력</p><p>업종이 달라도 같은 고민을 나누고 서로 돕습니다.</p><ul><li>소상공 카톡방 운영</li><li>회원 간 상호 협력</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band photos" aria-label="우리 동네 사장님들">
+  <div class="wrap">
+    <h2 class="t sign">오늘도 가게 문을 여는 사장님들</h2>
+    <p class="sub">빵집, 꽃집, 포장마차, 시장, 배달까지. 소상공은 이 모든 사장님의 편입니다.</p>
+    <div class="pgrid">
+      <img src="media/shops.jpg" width="305" height="171" alt="빵집, 꽃집, 길거리 음식점 사장님들">
+      <img src="media/market.jpg" width="250" height="166" alt="시장에서 카드로 계산하는 손님">
+      <img src="media/delivery.jpg" width="306" height="203" alt="가게 앞에서 웃으며 포장 상품을 건네는 사장님">
+    </div>
+  </div>
+</section>
+
+<section class="band who">
+  <div class="wrap">
+    <h2 class="t sign">이런 사장님과 함께해요</h2>
+    <p class="sub">규모도 업종도 상관없어요. 같이 크고 싶은 마음이면 충분합니다.</p>
+    <div class="grid" id="who"></div>
+  </div>
+</section>
+
+<section class="band" id="member">
+  <div class="wrap">
+    <h2 class="t sign">회원 안내</h2>
+    <p class="sub">일반 회원은 무료예요. 우리 가게를 제대로 알리고 싶다면 프리미엄 회원으로 함께하세요.</p>
+    <div class="plans">
+      <div class="plan">
+        <span class="tag">일반 회원</span>
+        <p class="price sign">무료</p>
+        <ul><li>소상공 카톡방 참여</li><li>회원 소식·정보 나눔</li><li>누구나 참여 가능</li></ul>
+      </div>
+      <div class="plan pro">
+        <span class="tag">프리미엄 회원</span>
+        <p class="price sign">가입비 300,000원</p>
+        <p class="price2">최초 1회 · 연회비 없음</p>
+        <p class="note">월 교육비 10,000원 (선택 납부)</p>
+        <ul class="svc">
+          <li>네이버 블로그 홍보 및 운영 교육</li>
+          <li>네이버 플레이스 홍보 및 관리 교육</li>
+          <li>유튜브 채널 운영 및 영상 제작 교육</li>
+          <li>인스타그램 홍보 및 운영 교육</li>
+          <li>당근마켓 활용 및 지역 홍보 교육</li>
+          <li>SNS 마케팅 실무 교육</li>
+          <li>사업체 홍보 썸네일 제작 지원</li>
+          <li>각종 사업 홍보물 디자인 지원</li>
+          <li><b>회원 사업체 공동 홍보 및 상호 협력</b></li>
+        </ul>
+        <p class="small">※ 서비스 제공 범위와 일정은 프로젝트 운영계획에 따릅니다.</p>
+        <div class="bank">
+          <span class="bl">가입비 입금 계좌</span>
+          <b>KB국민은행 <span style="white-space:nowrap">637801-04-107269</span></b>
+          <span>예금주 이유빈</span>
+          <button type="button" class="btn sm" id="copyBank">계좌 복사</button>
+          <span class="copied" id="bankMsg" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="t sign">참여는 이렇게</h2>
+    <p class="sub">어렵지 않아요. 누구나 바로 시작할 수 있어요.</p>
+    <ol class="steps">
+      <li><h3>신청서 작성</h3><p>아래 가입 신청서를 쓰고 신청하기를 눌러주세요.</p></li>
+      <li><h3>입금·확인</h3><p>프리미엄 회원은 가입비를 입금하면 확인 후 회원 등록을 안내해 드려요.</p></li>
+      <li><h3>카톡방에서 시작</h3><p>카톡방에 들어와 교육, 홍보, 협력을 같이 시작합니다.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band apply" id="apply">
+  <div class="wrap">
+    <h2 class="t sign">회원가입 신청서</h2>
+    <p class="sub">맨 아래 신청하기 버튼을 누르면 바로 접수되고, 신청번호를 문자로 보내드려요.</p>
+    <form id="form" novalidate>
+      <label class="vh" aria-hidden="true">홈페이지<input name="website" tabindex="-1" autocomplete="off"></label>
+      <fieldset>
+        <legend>1. 신청자 기본정보</legend>
+        <div class="fields">
+          <label>대표자 성명 *<input name="대표자 성명" required autocomplete="name"></label>
+          <label>사업체명 *<input name="사업체명" required autocomplete="organization"></label>
+          <label>사업자등록번호<input name="사업자등록번호" inputmode="numeric" placeholder="000-00-00000"></label>
+          <label>연락처 *<input name="연락처" required type="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+          <label class="wide">사업장 주소<input name="사업장 주소" autocomplete="street-address"></label>
+          <label>카카오톡 ID<input name="카카오톡 ID"></label>
+          <label>이메일<input name="이메일" type="email" autocomplete="email"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2. 회원 유형 선택 *</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="회원 유형" value="일반회원 (무료)" required> <span><b>일반회원</b> 무료</span></label>
+          <label class="opt"><input type="radio" name="회원 유형" value="프리미엄 회원 (가입비 300,000원)"> <span><b>프리미엄 회원</b> 가입비 300,000원 (최초 1회)</span></label>
+        </div>
+        <label class="chk" id="eduRow"><input type="checkbox" name="월 교육비" value="신청"> 월 교육비 10,000원 신청 (선택)</label>
+      </fieldset>
+      <fieldset>
+        <legend>3. 가입 및 참여 동의 *</legend>
+        <label class="chk"><input type="checkbox" class="agree" required> 소상공인상생 프로젝트의 목적과 취지를 이해했습니다.</label>
+        <label class="chk"><input type="checkbox" class="agree" required> 회원 유형별 가입 조건과 비용을 확인했습니다.</label>
+        <label class="chk"><input type="checkbox" class="agree" required> 프리미엄 가입비는 최초 1회 납부임을 확인했습니다.</label>
+        <label class="chk"><input type="checkbox" class="agree" required> 월 교육비 10,000원은 선택 사항임을 확인했습니다.</label>
+        <label class="chk"><input type="checkbox" class="agree" required> 상호 협력과 공동 홍보 활동에 성실히 참여하겠습니다.</label>
+      </fieldset>
+      <fieldset>
+        <legend>4. 개인정보 수집 및 이용 동의 *</legend>
+        <div class="privacy">
+          <p><b>수집 목적</b> 회원 가입 및 프로젝트 운영</p>
+          <p><b>수집 항목</b> 성명, 연락처, 사업체명, 사업자등록번호, 사업장 주소, 이메일</p>
+          <p><b>보유 기간</b> 회원 탈퇴 및 수집 목적 달성 시까지. 단, 법령상 보존 의무가 있는 경우 해당 기간까지 보관합니다.</p>
+          <p class="small">※ 동의를 거부할 권리가 있으며, 필수정보 동의 거부 시 회원 가입이 제한될 수 있습니다.</p>
+        </div>
+        <label class="chk"><input type="checkbox" class="agree" required> 개인정보 수집 및 이용에 동의합니다.</label>
+      </fieldset>
+      <p class="decl">본인은 위 내용을 충분히 확인하고 소상공인상생 프로젝트 회원 가입을 신청합니다.</p>
+      <p class="err" id="err" role="alert"></p>
+      <div class="acts left">
+        <button type="submit" class="btn" id="submitBtn">신청하기</button>
+        <button type="button" class="btn ghost" id="copyForm">신청 내용 복사 (카톡용)</button>
+      </div>
+      <p class="copied" id="formMsg" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="join" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <svg class="bulbs" id="bulbs" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <h2 class="sign">소상공과 함께하는 더 나은 내일</h2>
+      <p>함께 성장하고, 함께 홍보하고, 함께 성공하는 소상공인 공동체</p>
+      <div class="sns" id="sns" aria-label="SNS"></div>
+      <span class="tel">010-8522-6800</span>
+      <div class="acts">
+        <a class="btn" href="tel:01085226800">전화하기</a>
+        <a class="btn ghost" href="sms:01085226800">문자 보내기</a>
+        <button type="button" class="btn ghost" id="copy">번호 복사</button>
+      </div>
+      <span class="copied" id="copied" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b class="sign" style="font-size:20px;color:var(--ink)">소상공</b> · 소상공인 상생 프로젝트</span>
+    <span>소상공인상생 프로젝트 운영진 · 문의 010-8522-6800</span>
+  </div>
+</footer>
+
+<script>
+{
+  const WHO = [
+    ['동네 가게 사장님','식당, 카페, 꽃집, 미용실처럼 골목을 지키는 가게', 'red'],
+    ['온라인 쇼핑몰 운영자','스마트스토어, 쿠팡에서 혼자 파는 사장님', 'blu'],
+    ['공방·작가','손으로 만들고 그리는 작업자와 작가', 'yel'],
+    ['1인 창업자','이제 막 시작해서 물어볼 곳이 필요한 분', 'grn']
+  ];
+  const C = {red:'#e5483b',yel:'#f2b630',blu:'#2f6fdc',grn:'#2e9b6a'};
+  const shopIcon = c => `<svg viewBox="0 0 56 56"><rect x="8" y="22" width="40" height="28" rx="3" fill="${c}" opacity=".18"/><path d="M6 22 L10 10 H46 L50 22Z" fill="${c}"/><path d="M6 22 q5.5 6 11 0 q5.5 6 11 0 q5.5 6 11 0 q5.5 6 11 0" fill="${c}"/><rect x="23" y="34" width="10" height="16" rx="1.5" fill="${c}"/></svg>`;
+  document.getElementById('who').innerHTML = WHO.map(w=>`<div class="card">${shopIcon(C[w[2]])}<h3>${w[0]}</h3><p>${w[1]}</p></div>`).join('');
+
+
+  // bulbs on the call-to-action card
+  document.getElementById('bulbs').innerHTML = `<path d="M0 6 Q125 30 250 6 T500 6 T750 6 T1000 6" fill="none" stroke="#555" stroke-width="2"/>` +
+    Array.from({length:16},(_,i)=>`<circle cx="${30+i*62}" cy="${16+Math.abs(Math.sin(i*0.8))*6}" r="5" fill="${[C.red,C.yel,C.blu,C.grn][i%4]}"/>`).join('');
+
+  const ICON = {
+    smartstore:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#03C75A"/><path d="M15 13h6.4l6.2 9.6V13H34v22h-6.4l-6.2-9.6V35H15z" fill="#fff"/></svg>`,
+    coupang:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#fff"/><rect x=".5" y=".5" width="47" height="47" rx="11.5" fill="none" stroke="#ddd"/><path d="M31.5 17.5a10 10 0 1 0 0 13" fill="none" stroke="#E52528" stroke-width="5" stroke-linecap="round"/><circle cx="33" cy="17" r="2.6" fill="#F7A600"/><circle cx="33" cy="31" r="2.6" fill="#1C9AD6"/></svg>`,
+    youtube:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#FF0000"/><path d="M20 16.5v15l12.5-7.5z" fill="#fff"/></svg>`,
+    instagram:`<svg viewBox="0 0 48 48"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#ig)"/><rect x="13" y="13" width="22" height="22" rx="6.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="24" cy="24" r="5.2" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="30.4" cy="17.6" r="1.6" fill="#fff"/></svg>`,
+    place:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#03C75A"/><path d="M24 11c-5.5 0-10 4.3-10 9.7C14 28 24 37 24 37s10-9 10-16.3C34 15.3 29.5 11 24 11z" fill="#fff"/><circle cx="24" cy="21" r="3.8" fill="#03C75A"/></svg>`,
+    blog:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#03C75A"/><text x="24" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">blog</text></svg>`,
+    kakao:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#FEE500"/><path d="M24 12c-7.7 0-14 4.9-14 11 0 3.9 2.6 7.4 6.6 9.3l-1.4 5.2c-.1.4.4.8.8.5l6.1-4.1c.6.1 1.3.1 1.9.1 7.7 0 14-4.9 14-11s-6.3-11-14-11z" fill="#3A1D1D"/></svg>`,
+    danggeun:`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#FF6F0F"/><path d="M24 14c-5.5 0-9.5 4.2-9.5 9.6C14.5 30 24 37 24 37s9.5-7 9.5-13.4C33.5 18.2 29.5 14 24 14z" fill="#fff"/><path d="M24 9c1.5 2 1.5 4 0 5.5M24 14c2-2.2 4.4-2.6 6.2-1.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+  };
+  const SNS = [
+    ['kakao','카카오톡','#'],['instagram','인스타그램','#'],['youtube','유튜브','#'],
+    ['blog','블로그','#'],['place','플레이스','#'],['danggeun','당근','#']
+  ];
+  document.getElementById('sns').innerHTML = SNS.map(([k,n,u]) => u && u !== '#'
+    ? `<a class="ico" href="${u}" target="_blank" rel="noopener">${ICON[k]}<span>${n}</span></a>`
+    : `<span class="ico">${ICON[k]}<span>${n}</span></span>`).join('');
+  const cb = document.getElementById('copyBank'), bm = document.getElementById('bankMsg');
+  cb.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('637801-04-107269'); bm.textContent = '계좌번호를 복사했어요.'; }
+    catch { bm.textContent = '국민은행 637801-04-107269 (예금주 이유빈)'; }
+  });
+  const form = document.getElementById('form'), err = document.getElementById('err'), fm = document.getElementById('formMsg');
+  const buildText = () => {
+    const f = new FormData(form), L = ['[소상공 회원가입 신청]'];
+    for (const k of ['대표자 성명','사업체명','사업자등록번호','사업장 주소','연락처','카카오톡 ID','이메일','회원 유형']) L.push(`${k}: ${(f.get(k)||'').toString().trim() || '-'}`);
+    if (f.get('월 교육비')) L.push('월 교육비 10,000원: 신청');
+    L.push('가입·참여 동의, 개인정보 수집·이용 동의 완료');
+    const d = new Date(); L.push(`신청일: ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`);
+    return L.join('\n');
+  };
+  const check = () => {
+    const miss = [...form.querySelectorAll('[required]')].filter(i => i.type==='radio' ? !form.querySelector(`[name="${i.name}"]:checked`) : i.type==='checkbox' ? !i.checked : !i.value.trim());
+    if (miss.length) { err.textContent = '* 표시 항목을 모두 채우고, 동의에 모두 체크해 주세요.'; miss[0].focus(); return false; }
+    err.textContent = ''; return true;
+  };
+  const submitKey = crypto.randomUUID(), sb = document.getElementById('submitBtn');
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (!check()) return;
+    const f = new FormData(form), g = k => (f.get(k) || '').toString().trim();
+    const pro = g('회원 유형').startsWith('프리미엄');
+    sb.disabled = true; fm.textContent = '접수 중이에요…';
+    try {
+      const r = await fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        submit_key: submitKey, website: g('website'),
+        name: g('대표자 성명'), company: g('사업체명'), biz_no: g('사업자등록번호'), phone: g('연락처'),
+        address: g('사업장 주소'), kakao_id: g('카카오톡 ID'), email: g('이메일'),
+        member_type: pro ? 'premium' : 'free', edu_fee: !!f.get('월 교육비'),
+        agree_terms: true, agree_privacy: true
+      }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = j.error || '접수하지 못했어요. 잠시 후 다시 시도해 주세요.'; fm.textContent = ''; sb.disabled = false; return; }
+      fm.textContent = `접수됐어요. 신청번호 ${j.app_no}` + (pro ? ' · 가입비 300,000원을 KB국민은행 637801-04-107269 (예금주 이유빈)으로 입금해 주세요. 입금 확인 후 가입이 완료돼요.' : ' · 확인 후 가입 완료를 안내해 드릴게요.');
+      sb.textContent = '접수 완료';
+    } catch { err.textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; fm.textContent = ''; sb.disabled = false; }
+  });
+  document.getElementById('copyForm').addEventListener('click', async () => {
+    if (!check()) return;
+    try { await navigator.clipboard.writeText(buildText()); fm.textContent = '신청 내용을 복사했어요. 카톡에 붙여넣어 보내주세요.'; }
+    catch { fm.textContent = '복사가 안 되면 문자로 보내기를 눌러 주세요.'; }
+  });
+  const copy = document.getElementById('copy'), msg = document.getElementById('copied');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('010-8522-6800'); msg.textContent = '번호를 복사했어요.'; }
+    catch { msg.textContent = '복사가 안 되면 010-8522-6800 을 눌러 직접 저장해 주세요.'; }
+  });
+}
+</script>
+</body>
+</html>

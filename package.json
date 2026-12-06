@@ -1,0 +1,19 @@
+{
+  "name": "sosanggong-members",
+  "version": "1.0.0",
+  "private": true,
+  "description": "소상공 회원가입 관리시스템",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.4"
+  }
+}

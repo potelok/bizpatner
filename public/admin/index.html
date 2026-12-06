@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>소상공 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181b,#efeee9);--mute:light-dark(#5f6066,#a9a9af);--line:light-dark(#e6e5e1,#2a2b30);--soft:light-dark(#f6f4ef,#1a1b1f);--red:#e5483b;--yel:#f2b630;--blu:#2f6fdc;--grn:#2e9b6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.sign{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.logo{font-size:24px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:16px 0 0 var(--yel),32px 0 0 var(--blu);margin-right:34px}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{white-space:nowrap;background:none;border:0;font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;color:var(--mute);cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+button,.btn{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;border:0;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#cc3a2e}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.grn{background:var(--grn)}.btn.blu{background:var(--blu)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+h1{font-size:28px;margin:0 0 16px}
+h2{font-size:18px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card .k{font-size:13px;color:var(--mute);font-weight:500}
+.card .v{font-size:26px;font-weight:700;line-height:1.3}
+.card.warn .v{color:var(--red)}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{width:100%;min-height:80px;resize:vertical}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--soft)}
+.tbl{overflow-x:auto}
+.b{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.b.new{background:color-mix(in srgb,var(--blu) 15%,var(--bg));color:var(--blu)}
+.b.pending_payment,.b.waiting{background:color-mix(in srgb,var(--yel) 25%,var(--bg));color:light-dark(#7a5600,#f2b630)}
+.b.approved,.b.confirmed,.b.sent{background:color-mix(in srgb,var(--grn) 15%,var(--bg));color:var(--grn)}
+.b.cancelled,.b.failed{background:color-mix(in srgb,var(--red) 13%,var(--bg));color:var(--red)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mute)}
+.muted{color:var(--mute)}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:6px 0}
+dialog{border:0;border-radius:20px;padding:0;width:min(860px,96vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:22px 24px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0 0 18px}
+.dl dt{color:var(--mute)}.dl dd{margin:0;word-break:break-all}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.login{max-width:380px;margin:12vh auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:30px}
+.login label{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-weight:500}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.set label{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.set .wide{grid-column:1/-1}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important}
+.small{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:800px){header .wrap{gap:10px;padding-top:10px;padding-bottom:10px}.logo{flex:1}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.set{grid-template-columns:1fr}.dl{grid-template-columns:100px 1fr}}
+</style>
+</head>
+<body>
+
+<section id="loginView" class="login" hidden>
+  <p class="logo sign"><i aria-hidden="true"></i>소상공 관리자</p>
+  <form id="loginForm">
+    <label>아이디<input name="id" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" style="width:100%">로그인</button>
+  </form>
+</section>
+
+<div id="appView" hidden>
+<header><div class="wrap">
+  <span class="logo sign"><i aria-hidden="true"></i>소상공 관리자</span>
+  <nav>
+    <button data-tab="dash" aria-current="true">신청 관리</button>
+    <button data-tab="noti">문자·이메일 발송</button>
+    <button data-tab="audit">관리 이력</button>
+    <button data-tab="settings">환경설정</button>
+  </nav>
+  <a class="btn ghost" href="/" target="_blank">홈페이지</a>
+  <button class="btn ghost" id="logout">로그아웃</button>
+</div></header>
+
+<main class="wrap">
+  <section id="tab-dash">
+    <div class="cards" id="cards"></div>
+    <div class="panel">
+      <form class="filters" id="filters">
+        <label>검색<input name="q" placeholder="신청번호·이름·상호·연락처" size="22"></label>
+        <label>회원 구분<select name="type"><option value="">전체</option><option value="free">일반회원</option><option value="premium">프리미엄 회원</option></select></label>
+        <label>상태<select name="status"><option value="">전체</option><option value="new">신규접수</option><option value="pending_payment">입금대기</option><option value="approved">가입완료</option><option value="cancelled">가입취소</option></select></label>
+        <label>입금<select name="pay"><option value="">전체</option><option value="waiting">입금대기</option><option value="confirmed">입금확인</option><option value="none">해당없음</option></select></label>
+        <label>신청일 부터<input type="date" name="from"></label>
+        <label>까지<input type="date" name="to"></label>
+        <button class="btn">조회</button>
+        <button type="reset" class="btn ghost">초기화</button>
+        <a class="btn grn" id="exportBtn" href="#">엑셀 다운로드</a>
+      </form>
+      <div class="tbl"><table>
+        <thead><tr><th>신청번호</th><th>신청일시</th><th>성명</th><th>사업체명</th><th>연락처</th><th>회원 구분</th><th>상태</th><th>입금</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table></div>
+      <div class="pager"><span id="pageInfo"></span><button class="btn ghost" id="prev">이전</button><button class="btn ghost" id="next">다음</button></div>
+    </div>
+  </section>
+
+  <section id="tab-noti" hidden>
+    <div class="panel">
+      <div class="filters">
+        <label>발송 상태<select id="notiFilter"><option value="">전체</option><option value="failed">실패</option><option value="sent">발송완료</option><option value="test">테스트(미발송)</option><option value="pending">대기</option></select></label>
+      </div>
+      <p class="muted small">‘테스트’는 뿌리오·Gmail 키가 아직 설정되지 않아 실제로 보내지 않고 기록만 남긴 건이에요.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>일시</th><th>신청번호</th><th>대상</th><th>채널</th><th>수신</th><th>내용</th><th>상태</th><th></th></tr></thead>
+        <tbody id="notiList"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="tab-audit" hidden>
+    <div class="panel"><div class="tbl"><table>
+      <thead><tr><th>일시</th><th>관리자</th><th>작업</th><th>신청번호</th><th>내용</th></tr></thead>
+      <tbody id="auditList"></tbody>
+    </table></div></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <form class="panel" id="settingsForm">
+      <h2>알림 받을 관리자 연락처</h2>
+      <div class="set">
+        <label>관리자 휴대폰<input name="admin_phone" inputmode="numeric"></label>
+        <label>관리자 이메일<input name="admin_email" type="email"></label>
+        <label class="chk"><input type="checkbox" name="notify_admin_sms"> 신규 신청 시 관리자에게 문자</label>
+        <label class="chk"><input type="checkbox" name="notify_admin_email"> 신규 신청 시 관리자에게 이메일</label>
+        <label class="chk"><input type="checkbox" name="notify_applicant_sms"> 신청자에게 문자</label>
+        <label class="chk"><input type="checkbox" name="notify_applicant_email"> 신청자에게 이메일 (이메일을 쓴 경우)</label>
+      </div>
+      <h2 style="margin-top:22px">가입비·입금 계좌</h2>
+      <div class="set">
+        <label>프리미엄 가입비 (원)<input name="fee" inputmode="numeric"></label>
+        <label>입금 계좌<input name="bank"></label>
+      </div>
+      <h2 style="margin-top:22px">메시지 양식</h2>
+      <p class="muted small">넣을 수 있는 값: {신청번호} {성명} {상호} {회원구분} {상태} {가입비} {입금계좌} · 한글 45자(90바이트)를 넘으면 장문(LMS)으로 발송돼요.</p>
+      <div class="set">
+        <label class="wide">관리자 — 신규 접수<textarea name="tpl_admin_new"></textarea></label>
+        <label class="wide">신청자 — 접수 확인<textarea name="tpl_applicant_new"></textarea></label>
+        <label class="wide">신청자 — 프리미엄 가입비 입금 안내<textarea name="tpl_applicant_payment"></textarea></label>
+        <label class="wide">신청자 — 가입 완료<textarea name="tpl_applicant_approved"></textarea></label>
+      </div>
+      <p class="err" id="setMsg" role="status"></p>
+      <button class="btn">저장</button>
+    </form>
+  </section>
+</main>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE = {free:'일반회원', premium:'프리미엄 회원'};
+const STATUS = {new:'신규접수', pending_payment:'입금대기', approved:'가입완료', cancelled:'가입취소'};
+const PAY = {none:'해당없음', waiting:'입금대기', confirmed:'입금확인'};
+const NSTAT = {sent:'발송완료', failed:'실패', test:'테스트', pending:'대기'};
+const ACTION = {login:'로그인', login_failed:'로그인 실패', memo:'메모 저장', payment_confirm:'입금 확인', payment_undo:'입금확인 취소', approve:'가입 승인', cancel:'가입 취소', resend:'재발송', export:'엑셀 다운로드', settings:'설정 변경'};
+const won = n => Number(n || 0).toLocaleString('ko-KR') + '원';
+const dt = iso => iso ? new Date(iso).toLocaleString('ko-KR', {timeZone:'Asia/Seoul', year:'2-digit', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+const tel = p => String(p || '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+const biz = p => String(p || '').replace(/^(\d{3})(\d{2})(\d{5})$/, '$1-$2-$3');
+const badge = (cls, txt) => `<span class="b ${esc(cls)}">${esc(txt)}</span>`;
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { 'Content-Type': 'application/json' }, body: opt.body && JSON.stringify(opt.body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !url.endsWith('/login')) { show(false); throw new Error(j.error); }
+  if (!r.ok) throw new Error(j.error || '요청에 실패했어요.');
+  return j;
+}
+
+function show(logged) {
+  $('#loginView').hidden = logged; $('#appView').hidden = !logged;
+  if (logged) loadDash();
+}
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try { await api('/api/admin/login', { method: 'POST', body: { id: f.get('id'), password: f.get('password') } }); $('#loginErr').textContent = ''; e.target.reset(); show(true); }
+  catch (x) { $('#loginErr').textContent = x.message; }
+});
+$('#logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); show(false); });
+
+// 탭
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-current', x === b));
+  for (const t of ['dash', 'noti', 'audit', 'settings']) $('#tab-' + t).hidden = t !== b.dataset.tab;
+  ({ dash: loadDash, noti: loadNoti, audit: loadAudit, settings: loadSettings })[b.dataset.tab]();
+}));
+
+/* 신청 관리 */
+let page = 1;
+const query = () => { const p = new URLSearchParams(new FormData($('#filters'))); for (const [k, v] of [...p]) if (!v) p.delete(k); return p; };
+
+async function loadDash() {
+  const s = await api('/api/admin/stats');
+  const C = [['전체 신청', s.total + '명'], ['무료회원 신청', s.free + '명'], ['유료회원 신청', s.premium + '명'], ['입금대기', s.waiting + '명'],
+             ['신규접수', s.new + '명'], ['가입완료', s.approved + '명'], ['입금확인 금액', won(s.paid_sum), s.paid_not_approved ? `입금확인 후 승인 전 ${s.paid_not_approved}명` : ''], ['발송실패', s.failed + '건', '', s.failed > 0]];
+  $('#cards').innerHTML = C.map(([k, v, sub, warn]) => `<div class="card${warn ? ' warn' : ''}"><div class="k">${k}</div><div class="v">${esc(v)}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}</div>`).join('');
+  await loadList();
+}
+
+async function loadList() {
+  const p = query(); p.set('page', page);
+  const d = await api('/api/admin/applications?' + p);
+  $('#list').innerHTML = d.rows.length ? d.rows.map(r => `<tr class="click" data-id="${r.id}" tabindex="0">
+    <td><b>${esc(r.app_no)}</b></td><td>${dt(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.company)}</td><td>${tel(r.phone)}</td>
+    <td>${esc(TYPE[r.member_type])}</td><td>${badge(r.status, STATUS[r.status])}</td>
+    <td>${r.pay_status === 'none' ? '<span class="muted">-</span>' : badge(r.pay_status, PAY[r.pay_status])}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="muted">조건에 맞는 신청이 없어요.</td></tr>';
+  const last = Math.max(1, Math.ceil(d.total / d.size));
+  $('#pageInfo').textContent = `총 ${d.total}건 · ${d.page}/${last}쪽`;
+  $('#prev').disabled = page <= 1; $('#next').disabled = page >= last;
+  $('#exportBtn').href = '/api/admin/export.xlsx?' + query();
+}
+$('#filters').addEventListener('submit', e => { e.preventDefault(); page = 1; loadList(); });
+$('#filters').addEventListener('reset', () => setTimeout(() => { page = 1; loadList(); }));
+$('#prev').addEventListener('click', () => { page--; loadList(); });
+$('#next').addEventListener('click', () => { page++; loadList(); });
+$('#list').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openApp(tr.dataset.id); });
+$('#list').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') openApp(tr.dataset.id); });
+
+/* 상세 */
+async function openApp(id) {
+  const { app: a, notifications, history } = await api('/api/admin/applications/' + id);
+  const row = (k, v) => `<dt>${k}</dt><dd>${v || '<span class="muted">-</span>'}</dd>`;
+  const premium = a.member_type === 'premium', active = a.status !== 'cancelled';
+  $('#dlgBody').innerHTML = `
+    <div class="dhead"><h2 style="margin:0">${esc(a.app_no)} · ${esc(a.name)} ${badge(a.status, STATUS[a.status])}</h2><button class="btn ghost" id="dlgClose">닫기</button></div>
+    <dl class="dl">
+      ${row('신청일시', dt(a.created_at))}${row('대표자 성명', esc(a.name))}${row('사업체명', esc(a.company))}
+      ${row('사업자등록번호', biz(a.biz_no))}${row('연락처', tel(a.phone))}${row('이메일', esc(a.email))}
+      ${row('카카오톡 ID', esc(a.kakao_id))}${row('사업장 주소', esc(a.address))}
+      ${row('회원 구분', esc(TYPE[a.member_type]) + (premium ? ` · 신청 당시 가입비 ${won(a.fee)}` : ''))}
+      ${row('월 교육비', a.edu_fee ? '신청' : '')}
+      ${row('동의', `가입·참여 동의, 개인정보 수집·이용 동의 (${dt(a.consent_at)}, 문서 ${esc(a.consent_version)})`)}
+      ${a.status === 'approved' ? row('가입 승인일', dt(a.approved_at)) : ''}
+      ${a.status === 'cancelled' ? row('취소 사유', esc(a.cancel_reason)) : ''}
+    </dl>
+    ${premium ? `<div class="box"><h2>가입비 입금 ${badge(a.pay_status, PAY[a.pay_status])}</h2>
+      ${a.pay_status === 'confirmed'
+        ? `<p style="margin:0 0 8px">입금자 ${esc(a.depositor || a.name)} · ${won(a.paid_amount)} · ${esc(a.paid_at)} · 확인 ${esc(a.pay_confirmed_by)}</p>
+           ${a.status !== 'approved' ? '<button class="btn ghost" data-act="undo">입금확인 취소</button>' : ''}`
+        : active ? `<div class="row">
+            <label>입금자명<input id="pDep" value="${esc(a.name)}" size="10"></label>
+            <label>입금액<input id="pAmt" inputmode="numeric" value="${esc(a.fee)}" size="10"></label>
+            <label>입금일<input id="pDate" type="date" value="${today()}"></label>
+            <button class="btn blu" data-act="pay">실제 입금 확인</button></div>` : '<p class="muted">취소된 신청이에요.</p>'}
+    </div>` : ''}
+    ${active && a.status !== 'approved' ? `<div class="box"><h2>가입 처리</h2><div class="row">
+      <button class="btn grn" data-act="approve" ${premium && a.pay_status !== 'confirmed' ? 'disabled title="입금 확인 후 승인할 수 있어요"' : ''}>가입 승인</button>
+      <label style="flex:1">취소 사유<input id="cReason" placeholder="예: 본인 요청"></label>
+      <button class="btn ghost" data-act="cancel">가입 취소</button></div>
+      ${premium && a.pay_status !== 'confirmed' ? '<p class="muted small" style="margin:8px 0 0">프리미엄 회원은 실제 입금을 확인한 뒤 승인할 수 있어요.</p>' : ''}</div>`
+    : a.status === 'approved' ? `<div class="box"><h2>가입 처리</h2><div class="row"><label style="flex:1">취소 사유<input id="cReason"></label><button class="btn ghost" data-act="cancel">가입 취소</button></div></div>` : ''}
+    <div class="box"><h2>관리자 메모</h2><textarea id="memo">${esc(a.memo)}</textarea><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="memo">메모 저장</button></div></div>
+    <p class="err" id="dlgErr" role="alert"></p>
+    <div class="box"><h2>발송 이력</h2>${notiTable(notifications, false)}</div>
+    <div class="box"><h2>변경 이력</h2>${history.length ? history.map(h => `<div class="small">${dt(h.at)} · ${esc(h.admin)} · ${esc(ACTION[h.action] || h.action)}</div>`).join('') : '<span class="muted">없음</span>'}</div>`;
+  const d = $('#dlg');
+  if (!d.open) d.showModal();
+  $('#dlgClose').onclick = () => d.close();
+  $('#dlgBody').onclick = async e => {
+    const btn = e.target.closest('[data-act],[data-resend]');
+    if (!btn) return;
+    const base = '/api/admin/applications/' + a.id;
+    try {
+      if (btn.dataset.resend) { await api(`/api/admin/notifications/${btn.dataset.resend}/resend`, { method: 'POST' }); return openApp(a.id); }
+      const act = btn.dataset.act;
+      if (act === 'pay') await api(base + '/payment', { method: 'POST', body: { depositor: $('#pDep').value, amount: $('#pAmt').value.replace(/\D/g, ''), paid_at: $('#pDate').value } });
+      if (act === 'undo' && confirm('입금확인을 취소할까요?')) await api(base + '/payment/undo', { method: 'POST' });
+      if (act === 'approve' && confirm(`${a.name}님 가입을 승인할까요? 신청자에게 가입 완료 안내가 발송돼요.`)) await api(base + '/approve', { method: 'POST' });
+      if (act === 'cancel' && confirm('가입을 취소할까요?')) await api(base + '/cancel', { method: 'POST', body: { reason: $('#cReason').value } });
+      if (act === 'memo') await api(base + '/memo', { method: 'POST', body: { memo: $('#memo').value } });
+      await openApp(a.id); loadDash();
+    } catch (x) { $('#dlgErr').textContent = x.message; }
+  };
+}
+
+/* 발송 관리 */
+function notiTable(rows, withApp = true) {
+  if (!rows.length) return '<span class="muted">발송 기록이 없어요.</span>';
+  return `<div class="tbl"><table><tbody>${rows.map(n => `<tr>
+    <td class="small">${dt(n.sent_at || n.created_at)}</td>${withApp ? `<td>${esc(n.app_no)}</td>` : ''}
+    <td>${n.target === 'admin' ? '관리자' : '신청자'}</td><td>${n.channel === 'sms' ? '문자' : '이메일'}</td><td class="small">${esc(n.channel === 'sms' ? tel(n.recipient) : n.recipient)}</td>
+    <td class="small" style="max-width:340px">${esc(n.content)}${n.error ? `<div style="color:var(--red)">${esc(n.error)}</div>` : ''}${n.attempts > 1 ? `<div class="muted">시도 ${n.attempts}회</div>` : ''}</td>
+    <td>${badge(n.status, NSTAT[n.status])}</td>
+    <td>${n.status === 'failed' || n.status === 'test' ? `<button class="btn ghost" data-resend="${n.id}">재발송</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function loadNoti() {
+  const rows = await api('/api/admin/notifications?status=' + $('#notiFilter').value);
+  $('#notiList').innerHTML = rows.length ? notiTable(rows).replace(/^<div class="tbl"><table><tbody>|<\/tbody><\/table><\/div>$/g, '') : '<tr><td colspan="8" class="muted">발송 기록이 없어요.</td></tr>';
+}
+$('#notiFilter').addEventListener('change', loadNoti);
+$('#notiList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-resend]'); if (!b) return;
+  b.disabled = true;
+  try { await api(`/api/admin/notifications/${b.dataset.resend}/resend`, { method: 'POST' }); } catch (x) { alert(x.message); }
+  loadNoti();
+});
+
+/* 관리 이력 */
+async function loadAudit() {
+  const rows = await api('/api/admin/audit');
+  $('#auditList').innerHTML = rows.map(l => `<tr><td class="small">${dt(l.at)}</td><td>${esc(l.admin)}</td><td>${esc(ACTION[l.action] || l.action)}</td><td>${esc(l.app_no)}</td><td class="small muted">${esc(l.detail)}</td></tr>`).join('');
+}
+
+/* 환경설정 */
+const CHK = ['notify_admin_sms', 'notify_admin_email', 'notify_applicant_sms', 'notify_applicant_email'];
+async function loadSettings() {
+  const s = await api('/api/admin/settings'), f = $('#settingsForm');
+  for (const [k, v] of Object.entries(s)) if (f.elements[k]) CHK.includes(k) ? f.elements[k].checked = v === '1' : f.elements[k].value = v;
+  $('#setMsg').textContent = '';
+}
+$('#settingsForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, body = {};
+  for (const el of f.elements) if (el.name) body[el.name] = CHK.includes(el.name) ? (el.checked ? '1' : '0') : el.value.trim();
+  try { await api('/api/admin/settings', { method: 'PUT', body }); $('#setMsg').style.color = 'var(--grn)'; $('#setMsg').textContent = '저장했어요.'; }
+  catch (x) { $('#setMsg').style.color = ''; $('#setMsg').textContent = x.message; }
+});
+
+// 첫 진입: 로그인 상태 확인
+api('/api/admin/stats').then(() => show(true)).catch(() => show(false));
+</script>
+</body>
+</html>
