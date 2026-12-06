@@ -9,14 +9,14 @@
     "test": "node --test test/"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": "22.x"
   },
   "dependencies": {
     "@vercel/functions": "^3.12.1",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "nodemailer": "^10.6.4",
-    "postgres": "^4.2.0"
+    "postgres": "^3.4.10"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
