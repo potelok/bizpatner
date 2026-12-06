@@ -4,17 +4,19 @@
 
 - 홈페이지: `public/index.html` (기존 디자인 그대로, 제출만 서버 저장으로 변경)
 - 관리자: `public/admin/index.html`
-- 서버: `server.js` / DB: `lib/db.js` (SQLite, `data/app.db`) / 알림: `lib/notify.js`
+- 서버: `server.js` (Vercel에서는 `api/index.js`로 실행) / DB: Supabase Postgres (`db/schema.sql`) / 알림: `lib/notify.js`
 
 ## 1. 내 PC에서 실행
 
-Node.js 22.5 이상이 필요합니다.
+Node.js 22.12 이상이 필요합니다.
 
 ```
 npm install
-copy .env.example .env      (그다음 .env 를 열어 ADMIN_PASSWORD 입력)
+copy .env.example .env      (그다음 .env 에 DATABASE_URL, ADMIN_PASSWORD, SESSION_SECRET 입력)
 npm start
 ```
+
+내 PC에서 실행해도 Supabase의 실제 DB를 씁니다. `npm test`는 PC 안의 임시 DB로 돌아서 실제 DB를 건드리지 않습니다.
 
 - 홈페이지 http://localhost:3000
 - 관리자 http://localhost:3000/admin (아이디·비밀번호는 `.env`에 적은 값)
@@ -48,17 +50,15 @@ npm start
 
 Gmail 개인 계정은 하루 약 500통까지 보낼 수 있습니다.
 
-## 4. 운영 서버에 올리기
+## 4. 배포 (Vercel + Supabase)
 
-뿌리오가 고정 IP를 요구하므로, 고정 IP가 있는 서버(카페24·가비아 등 VPS, 또는 항상 켜 두는 사무실 PC)에 올립니다.
+- DB: Supabase 프로젝트 `sosanggong` (서울). 표 구조는 `db/schema.sql`.
+- 웹: Vercel에서 GitHub 저장소를 Import → Environment Variables 에 `.env.example`의 값을 넣고 Deploy. `COOKIE_SECURE=1`, `TRUST_PROXY=1`.
+- GitHub `main`에 푸시하면 Vercel이 자동으로 다시 배포합니다.
 
-1. 서버에 Node.js 설치 → 이 폴더 복사(`node_modules`, `data`, `.env` 제외) → `npm install --omit=dev`
-2. `.env` 작성 (`COOKIE_SECURE=1`, `TRUST_PROXY=1`)
-3. nginx로 도메인 연결 + HTTPS(Let's Encrypt) → `localhost:3000`으로 전달
-4. `pm2 start "npm start" --name sosanggong` 처럼 상시 실행
-5. 그 서버의 공인 IP를 뿌리오 허용 IP에 등록
+**뿌리오 주의**: 뿌리오는 등록된 고정 IP에서만 발송을 받는데 Vercel은 IP가 고정되지 않습니다. Vercel에서는 문자가 '실패'로 기록될 수 있습니다. 문자를 실제로 쓰려면 고정 IP 중계 서버(작은 VPS)나 Vercel 고정 IP 기능(유료)이 필요합니다. 이메일 알림은 Vercel에서 그대로 동작합니다.
 
-**백업**: `data/app.db` 파일 하나가 전체 DB입니다. 매일 다른 곳으로 복사해 두세요. 복구는 서버를 멈추고 파일을 되돌린 뒤 다시 시작하면 됩니다.
+**백업**: Supabase 무료 요금제는 자동 백업이 없습니다. 관리자 화면에서 정기적으로 엑셀 전체 명단을 내려받아 두거나, 유료 요금제의 자동 백업을 쓰세요. 무료 프로젝트는 7일간 사용이 없으면 일시정지되니, 대시보드에서 다시 켜 주세요.
 
 ## 5. 관리자 사용법
 
@@ -81,8 +81,10 @@ Gmail 개인 계정은 하루 약 500통까지 보낼 수 있습니다.
 
 ## 6. 보안·개인정보
 
-- `.env`(비밀번호·API 키)와 `data/`(회원 DB)는 절대 공유하거나 깃허브에 올리지 마세요. `.gitignore`에 들어 있습니다.
+- `.env`(DB 접속 문자열·비밀번호·API 키)는 절대 공유하거나 깃허브에 올리지 마세요. `.gitignore`에 들어 있습니다.
 - 관리자 문자·메일에는 신청번호와 회원 구분만 들어가고, 개인정보는 로그인 후 화면에서만 봅니다.
-- 신청은 IP당 10분에 20회, 로그인 실패는 15분에 10회로 제한되고, 같은 연락처는 24시간 안에 중복 신청할 수 없습니다.
+- 신청은 IP당 10분에 20건, 로그인 실패는 15분에 10회로 제한되고, 같은 연락처는 24시간 안에 중복 신청할 수 없습니다.
+- DB 표는 모두 RLS로 막혀 있어 Supabase 공개 키로는 읽을 수 없고, 서버만 DB 접속 문자열로 접근합니다.
+- 관리자 로그인은 12시간 유지됩니다. 로그아웃해도 이미 발급된 쿠키를 강제로 끊지는 못하니, 의심되면 `SESSION_SECRET`을 바꾸세요.
 - 내려받은 엑셀 파일은 담당자만 보관하고, 쓴 뒤에는 지워 주세요.
 - 개인정보 보유기간(탈퇴 시까지)이 지난 신청은 정기적으로 정리해야 합니다. 자동 파기 기능은 아직 없습니다.

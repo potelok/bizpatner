@@ -334,7 +334,7 @@ $('#notiList').addEventListener('click', async e => {
 /* 관리 이력 */
 async function loadAudit() {
   const rows = await api('/api/admin/audit');
-  $('#auditList').innerHTML = rows.map(l => `<tr><td class="small">${dt(l.at)}</td><td>${esc(l.admin)}</td><td>${esc(ACTION[l.action] || l.action)}</td><td>${esc(l.app_no)}</td><td class="small muted">${esc(l.detail)}</td></tr>`).join('');
+  $('#auditList').innerHTML = rows.map(l => `<tr><td class="small">${dt(l.at)}</td><td>${esc(l.admin)}</td><td>${esc(ACTION[l.action] || l.action)}</td><td>${esc(l.app_no)}</td><td class="small muted">${esc(l.detail && JSON.stringify(l.detail))}</td></tr>`).join('');
 }
 
 /* 환경설정 */

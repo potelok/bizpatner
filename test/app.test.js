@@ -1,17 +1,31 @@
 // 기획서 06 검수 항목을 자동으로 확인한다. 실제 문자·메일은 보내지 않는다(테스트 모드).
-process.env.DB_PATH = ':memory:';
+const PORT = 40000 + Math.floor(Math.random() * 20000); // 테스트 DB 포트
+process.env.DATABASE_URL = `postgres://postgres:postgres@127.0.0.1:${PORT}/postgres`;
 process.env.ADMIN_PASSWORD = 'test-password-1234';
+process.env.SESSION_SECRET = 'x'.repeat(40);
 for (const k of ['PPURIO_ACCOUNT', 'PPURIO_API_KEY', 'GMAIL_APP_PASSWORD']) delete process.env[k];
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const app = require('../server');
-const { byteLen } = require('../lib/notify');
+const fs = require('node:fs');
+const path = require('node:path');
 
-let server, base, cookie = '';
-before(() => new Promise(r => { server = app.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }); }));
-after(() => server.close());
+let server, base, cookie = '', pg, pgServer, sql, byteLen;
+before(async () => {
+  // 테스트용 임시 Postgres (메모리). 실제 Supabase 는 건드리지 않는다.
+  const { PGlite } = await import('@electric-sql/pglite');
+  const { PGLiteSocketServer } = await import('@electric-sql/pglite-socket');
+  pg = await PGlite.create();
+  await pg.exec(fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8'));
+  pgServer = new PGLiteSocketServer({ db: pg, port: PORT, host: '127.0.0.1' });
+  await pgServer.start();
+  const app = require('../server');
+  ({ sql } = require('../lib/db'));
+  ({ byteLen } = require('../lib/notify'));
+  await new Promise(r => { server = app.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }); });
+});
+after(async () => { server.close(); await sql.end(); await pgServer.stop(); await pg.close(); });
 
 const call = async (path, opt = {}) => {
   const r = await fetch(base + path, {
@@ -26,7 +40,9 @@ const form = (o = {}) => ({
   name: '홍길동', company: '길동분식', phone: '010-1234-5678', member_type: 'free',
   agree_terms: true, agree_privacy: true, submit_key: crypto.randomUUID(), ...o,
 });
-const wait = () => new Promise(r => setTimeout(r, 50)); // 응답 뒤 비동기 알림 기록 대기
+// 응답 뒤에 비동기로 쌓이는 알림 기록을 기다린다
+const waitFor = async (fn) => { for (let i = 0; i < 50; i++) { if (await fn()) return; await new Promise(r => setTimeout(r, 50)); } throw new Error('timeout'); };
+const notis = async id => (await call('/api/admin/applications/' + id)).body.notifications;
 
 test('관리자 미인증 접근 차단', async () => {
   for (const p of ['/api/admin/stats', '/api/admin/applications', '/api/admin/export.xlsx', '/api/admin/settings'])
@@ -54,9 +70,9 @@ test('일반회원 정상 신청 → 신청번호 발급, 관리자·신청자 �
   const r = await call('/api/apply', { body: form() });
   assert.equal(r.status, 200);
   assert.equal(r.body.app_no, 'S0001');
-  await wait();
   const list = (await call('/api/admin/applications')).body;
   freeId = list.rows[0].id;
+  await waitFor(async () => (await notis(freeId)).every(n => n.status !== 'pending') && (await notis(freeId)).length === 3);
   const d = (await call('/api/admin/applications/' + freeId)).body;
   assert.equal(d.app.status, 'new');
   assert.equal(d.app.pay_status, 'none');
@@ -80,13 +96,13 @@ test('중복 제출 방지: 같은 submit_key, 같은 연락처', async () => {
 test('유료회원: 입금대기 → 승인 불가 → 입금확인 → 승인', async () => {
   const r = await call('/api/apply', { body: form({ phone: '01099998888', member_type: 'premium', email: 'a@b.co', edu_fee: true }) });
   assert.equal(r.status, 200);
-  await wait();
   proId = (await call('/api/admin/applications?q=' + r.body.app_no)).body.rows[0].id;
+  await waitFor(async () => (await notis(proId)).some(n => n.event === 'payment' && n.status !== 'pending'));
   let d = (await call('/api/admin/applications/' + proId)).body;
   assert.equal(d.app.status, 'pending_payment');
   assert.equal(d.app.pay_status, 'waiting');
   assert.equal(d.app.fee, 300000);
-  assert.equal(d.app.edu_fee, 1);
+  assert.equal(d.app.edu_fee, true);
   assert.ok(d.notifications.some(n => n.event === 'payment' && n.content.includes('637801-04-107269')));
 
   assert.equal((await call(`/api/admin/applications/${proId}/approve`, { body: {} })).status, 400);
@@ -99,7 +115,7 @@ test('유료회원: 입금대기 → 승인 불가 → 입금확인 → 승인',
   assert.equal(s.paid_not_approved, 1, '입금확인 후 승인 전 집계');
 
   assert.equal((await call(`/api/admin/applications/${proId}/approve`, { body: {} })).status, 200);
-  await wait();
+  await waitFor(async () => (await notis(proId)).some(n => n.event === 'approved' && n.status !== 'pending'));
   d = (await call('/api/admin/applications/' + proId)).body;
   assert.equal(d.app.status, 'approved');
   assert.ok(d.notifications.some(n => n.event === 'approved' && n.channel === 'sms'));
@@ -139,9 +155,8 @@ test('엑셀 다운로드: 조건별 명단, 수식 주입 차단', async () => 
 });
 
 test('발송 실패 → 재발송 기록', async () => {
-  const { db } = require('../lib/db');
-  const n = db.prepare("SELECT id FROM notification_logs LIMIT 1").get();
-  db.prepare("UPDATE notification_logs SET status='failed', error='테스트 실패' WHERE id=?").run(n.id);
+  const [n] = await sql`select id from notification_logs order by id limit 1`;
+  await sql`update notification_logs set status = 'failed', error = '테스트 실패' where id = ${n.id}`;
   assert.equal((await call('/api/admin/stats')).body.failed, 1);
   assert.equal((await call('/api/admin/notifications?status=failed')).body.length, 1);
   const r = await call(`/api/admin/notifications/${n.id}/resend`, { body: {} });
