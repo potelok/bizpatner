@@ -126,6 +126,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 @media(max-width:760px){.pgrid,.fields,.opts,.plans,.three,.steps{grid-template-columns:minmax(0,1fr)}.pill{min-height:0}}
 @media(max-width:600px){.sns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:280px;margin-inline:auto}header .btn{display:none}.street{height:200px}.who .grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.glow{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+/* 모션: 박스 마우스 오버 확대, 버튼 롤오버, 스크롤 등장 */
+.pill,.card,.steps li,.plan,.opt,.pgrid img,.poster,.sns a.ico{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s,opacity .3s}
+@media(hover:hover){
+.pill:hover,.card:hover,.steps li:hover,.plan:hover{transform:scale(1.04);box-shadow:0 18px 40px -18px rgba(0,0,0,.35);position:relative;z-index:1}
+.card:hover,.plan:hover{border-color:var(--red)}
+.opt:hover{transform:scale(1.02);border-color:var(--red)}
+.pgrid img:hover,.poster:hover{transform:scale(1.03)}
+.btn{transition:transform .2s,background .2s,box-shadow .2s,color .2s}
+.btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.cta .btn.ghost:hover{background:var(--bg);color:var(--ink)}
+}
+.btn:active{transform:scale(.97)}
+.reveal{opacity:0;transform:translateY(28px)}
+.reveal.on{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
+@media(prefers-reduced-motion:reduce){.pill,.card,.steps li,.plan,.opt,.pgrid img,.poster,.btn{transition:none!important;transform:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -396,6 +412,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     try { await navigator.clipboard.writeText('010-8522-6800'); msg.textContent = '번호를 복사했어요.'; }
     catch { msg.textContent = '복사가 안 되면 010-8522-6800 을 눌러 직접 저장해 주세요.'; }
   });
+}
+</script>
+<script>
+// 스크롤해서 화면에 들어올 때 박스가 아래에서 떠오른다 (JS 없으면 그냥 보임)
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.pill,.card,.steps li,.plan,.pgrid img,.poster').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%4)*80+'ms';io.observe(el);
+    // 등장이 끝나면 지연값을 지워 마우스 오버 반응이 바로 오게 한다
+    el.addEventListener('transitionend',()=>{el.classList.remove('reveal','on');el.style.transitionDelay=''},{once:true})});
 }
 </script>
 </body>
